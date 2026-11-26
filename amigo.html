@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitación · Trotamundi</title>
+<meta name="description" content="Te invitaron a correr en Trotamundi. Toca para abrir la app y enviar la solicitud de amistad.">
+<meta property="og:title" content="Te invitaron a correr en Trotamundi">
+<meta property="og:description" content="Toca para abrir la app y agregar a tu amigo.">
+<!-- Página puente (InvitacionAmigo.kt): WhatsApp solo vuelve tocables los enlaces https, así que el mensaje trae
+     esta página con ?c=CÓDIGO y ella abre la app con trotamundi://amigo?c=CÓDIGO. -->
+<style>
+:root{--fondo:#F6F3EC;--texto:#1F2A24;--apagado:#5B675F;--pino:#2F6B4F;--sobrepino:#F6F3EC;--linea:#DDD6C8;--caja:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fondo:#121815;--texto:#E8EDE9;--apagado:#A3B0A7;--pino:#7FC4A0;--sobrepino:#121815;--linea:#2C3832;--caja:#1A221E}}
+:root[data-theme="dark"]{--fondo:#121815;--texto:#E8EDE9;--apagado:#A3B0A7;--pino:#7FC4A0;--sobrepino:#121815;--linea:#2C3832;--caja:#1A221E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:48px 16px 64px;text-align:center}
+h1{font-size:1.8rem;line-height:1.2;margin:0 0 8px}
+.apagado{color:var(--apagado)}
+.codigo{font-size:2.4rem;font-weight:700;letter-spacing:.06em;margin:20px 0;padding:14px;border:1px solid var(--linea);border-radius:16px;background:var(--caja)}
+.boton{display:block;width:100%;padding:16px;border-radius:999px;background:var(--pino);color:var(--sobrepino);font-size:1.1rem;font-weight:600;text-decoration:none;margin:24px 0 12px}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div id="ok">
+    <h1>Te invitaron a correr</h1>
+    <p class="apagado">Abre Trotamundi y envía la solicitud de amistad.</p>
+    <div class="codigo" id="codigo"></div>
+    <a class="boton" id="abrir" href="#">Abrir en Trotamundi</a>
+    <p class="apagado">¿No se abrió? Abre Trotamundi, ve a <b>Amigos</b> y escribe el código de arriba.</p>
+    <p class="apagado">¿Todavía no tienes la app? Pídele a quien te invitó que te mande el acceso.</p>
+  </div>
+  <div id="mal" class="oculto">
+    <h1>Enlace incompleto</h1>
+    <p class="apagado">Pídele a tu amigo que te lo mande otra vez desde Trotamundi → Amigos → Compartir.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var c = new URLSearchParams(location.search).get("c") || "";
+  // Mismas reglas que la app (Usuarios.kt): letras, números, punto y guion bajo; 3 a 20.
+  if (!/^[A-Za-z0-9._]{3,20}$/.test(c)) {
+    document.getElementById("ok").className = "oculto";
+    document.getElementById("mal").className = "";
+    return;
+  }
+  document.getElementById("codigo").textContent = c.length === 8 ? c.toUpperCase() : "@" + c;
+  var app = "trotamundi://amigo?c=" + encodeURIComponent(c);
+  // En Android, intent:// abre la app desde Chrome y desde el navegador de WhatsApp sin el aviso de "esquema desconocido".
+  var android = /Android/i.test(navigator.userAgent);
+  var destino = android
+    ? "intent://amigo?c=" + encodeURIComponent(c) + "#Intent;scheme=trotamundi;package=com.cesar.rutina;end"
+    : app;
+  var boton = document.getElementById("abrir");
+  boton.href = destino;
+  // Se intenta abrir solo; si el navegador lo bloquea, queda el botón.
+  setTimeout(function () { location.href = destino; }, 300);
+})();
+</script>
+</body>
+</html>
